@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>ChatGPTGuideAssistant</RootNamespace>
+    <AssemblyName>ChatGPTGuideAssistant</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\GuideAssistant.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\GuideAssistant.ico" />
+    <EmbeddedResource Include="Assets\observe-workbench.js" LogicalName="observe-workbench.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <ProjectReference Include="..\GuideCore\GuideCore.csproj" />
+    <ProjectReference Include="..\WindowsDetection\WindowsDetection.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\GuideCore\Assets\workflow.demo.json" Link="Assets\workflow.demo.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+</Project>

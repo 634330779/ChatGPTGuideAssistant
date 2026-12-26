@@ -1,0 +1,83 @@
+{
+  "id": "demo-environment-check",
+  "name": "ChatGPT 注册登录引导",
+  "steps": [
+    {
+      "id": "start",
+      "title": "带你轻松用上 ChatGPT",
+      "instruction": "跟着提示完成注册、登录和连接测试。",
+      "requiredSignal": "None",
+      "autoAdvance": false,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "client-window",
+      "title": "打开 ChatGPT 客户端并进入官网",
+      "instruction": "先确认 ChatGPT 客户端已打开。处于登录或注册页面时，点击“注册”进入官网。已经进入 ChatGPT 主界面时，助手会直接进入第 8 步。",
+      "requiredSignal": "ChatGptLoginPage",
+      "autoAdvance": true,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "open-registration",
+      "title": "在客户端点击“注册”",
+      "instruction": "切到 ChatGPT 客户端，在登录界面点击“注册”。默认浏览器打开 ChatGPT 登录或注册页面后，助手会继续指引。",
+      "timeoutHint": "请将 ChatGPT 登录或注册页面的 Edge 或 Chrome 窗口切到前台。",
+      "requiredSignal": "BrowserAuthPage",
+      "autoAdvance": true,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "registration-page",
+      "title": "用邮箱注册",
+      "instruction": "在 ChatGPT 登录或注册页面按提示完成邮箱相关操作。注册页面填写常用邮箱，推荐使用已有的 QQ 邮箱，登录页面按页面提示继续，助手会根据当前页面自动识别下一步。",
+      "requiredSignal": "BrowserRegistrationPage",
+      "autoAdvance": false,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "email-verification",
+      "title": "设置密码或验证邮箱",
+      "instruction": "看到“创建密码”时，在官网设置密码并点击“继续”。看到“检查你的收件箱”时，查收 OpenAI 邮件，将验证码填入官网。有些页面可在密码和一次性验证码之间切换，助手会自动识别下一页。",
+      "timeoutHint": "未收到邮件时，请检查垃圾邮件，或使用官网的“重新发送电子邮件”。识别不到下一页时，可点击“重新检测”。",
+      "requiredSignal": "RegistrationEmailCompleted",
+      "autoAdvance": true,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "phone-verification",
+      "title": "完成手机验证",
+      "instruction": "在官网的“电话号码是必填项”页面填写可接收验证码的手机号，按提示完成验证。需要通过接码平台取号时，点击“获取手机号并接码”，独立窗口会继续引导平台登录、充值和接码。官网未要求手机验证时，直接按网页提示继续。",
+      "timeoutHint": "如果已经打开手机验证页面，请将页面切到前台后点击“重新检测”。已经通过验证或官网没有要求此步骤时，助手会自动识别下一页。",
+      "requiredSignal": "RegistrationProfileReached",
+      "autoAdvance": true,
+      "allowManualConfirmation": true,
+      "action": "OpenPhonePanel"
+    },
+    {
+      "id": "name-age",
+      "title": "填写姓名和年龄",
+      "instruction": "请填写基本信息。姓名可以自行填写，年龄建议填 20 岁以上。填好后点击“继续”。",
+      "requiredSignal": "PostRegistrationStarted",
+      "autoAdvance": true,
+      "allowManualConfirmation": true
+    },
+    {
+      "id": "client-login",
+      "title": "登录 ChatGPT 客户端",
+      "instruction": "浏览器提示打开 ChatGPT 时，请点击“打开”。也可打开 ChatGPT 客户端并按页面提示登录。进入客户端主界面后，助手会开始连接测试。",
+      "requiredSignal": "ChatGptHomePage",
+      "autoAdvance": true,
+      "allowManualConfirmation": false,
+      "action": "OpenClient"
+    },
+    {
+      "id": "connection-test",
+      "title": "测试 ChatGPT 连接",
+      "instruction": "请在 ChatGPT 的对话框输入并发送“你好，能正常工作吗”，测试客户端连接。建议再新建两个对话，分别发送同一句话，同时测试。",
+      "requiredSignal": "ConnectionTestPassed",
+      "autoAdvance": true,
+      "allowManualConfirmation": false
+    }
+  ]
+}

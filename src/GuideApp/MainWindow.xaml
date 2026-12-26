@@ -1,0 +1,307 @@
+<Window x:Class="ChatGPTGuideAssistant.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ChatGPT 注册登录引导助手" xml:lang="zh-CN"
+        Icon="Assets/GuideAssistant.ico"
+        Width="960" Height="720" MinWidth="820" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource GuideButtonStyle}" />
+        <Style x:Key="OptionalTextStyle" TargetType="TextBlock">
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <DropShadowEffect x:Key="GuideActionShadow" BlurRadius="14" ShadowDepth="2"
+                          Direction="270" Opacity="0.12" Color="#11664F" />
+        <Style x:Key="StatusSurfaceStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource RunningBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Waiting">
+                    <Setter Property="Background" Value="{DynamicResource WaitingBackgroundBrush}" />
+                </Trigger>
+                <Trigger Property="Tag" Value="Success">
+                    <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
+                </Trigger>
+                <Trigger Property="Tag" Value="Attention">
+                    <Setter Property="Background" Value="{DynamicResource AttentionBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AttentionIconBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusIconStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource RunningIconBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource RunningForegroundBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=DetectionCard}" Value="Waiting">
+                    <Setter Property="Background" Value="{DynamicResource WaitingIconBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource WaitingForegroundBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=DetectionCard}" Value="Success">
+                    <Setter Property="Background" Value="{DynamicResource SuccessIconBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource SuccessForegroundBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, ElementName=DetectionCard}" Value="Attention">
+                    <Setter Property="Background" Value="{DynamicResource AttentionIconBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource AttentionForegroundBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <DockPanel x:Name="GuideLayout">
+            <StackPanel DockPanel.Dock="Top" Margin="26,19,26,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StepCountText" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="PhaseText" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+                               FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+                </Grid>
+                <ItemsControl x:Name="StepProgress" Margin="0,10,0,0"
+                              AutomationProperties.Name="{Binding Text, ElementName=StepCountText}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="ProgressSegment" Height="5" Margin="0,0,4,0" CornerRadius="3" Focusable="False">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Opacity" Value="0.72" />
+                                        <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding}" Value="Completed">
+                                                <Setter Property="Background" Value="{DynamicResource ProgressCompletedBrush}" />
+                                                <Setter Property="Opacity" Value="1" />
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                             From="0.25" To="1"
+                                                                             Duration="0:0:0.45" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding}" Value="Current">
+                                                <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                <Setter Property="Opacity" Value="1" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}"
+                    BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="22,10,26,12">
+                <DockPanel LastChildFill="True">
+                    <Button x:Name="BackButton" DockPanel.Dock="Left" VerticalAlignment="Bottom"
+                            Style="{StaticResource GuideQuietButtonStyle}" Click="BackButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" Margin="0,2,7,0" />
+                            <TextBlock Text="上一步" />
+                        </StackPanel>
+                    </Button>
+                    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="PracticeFromGuideButton" Style="{StaticResource GuideQuietButtonStyle}"
+                                Margin="6,2,0,2" Click="OpenPractice_Click" Content="注册演练" />
+                        <Button Style="{StaticResource GuideQuietButtonStyle}" Margin="6,2,0,2"
+                                Click="ResetButton_Click" Content="重新开始" />
+                        <Button x:Name="RefreshButton" Margin="6,2,0,2" Click="RefreshButton_Click" Content="重新检测" />
+                        <Button x:Name="ConfirmButton" Margin="6,2,0,2" Click="ConfirmButton_Click"
+                                Style="{StaticResource GuidePrimaryButtonStyle}" Content="我已完成这一步" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer x:Name="StepScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="26,22,26,18">
+                    <TextBlock x:Name="StepTitleText" FontSize="33" FontWeight="Bold" TextWrapping="Wrap"
+                               AutomationProperties.HeadingLevel="Level1" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="InstructionText" Margin="0,7,0,0" FontSize="14" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MutedTextBrush}" LineHeight="24"
+                               Style="{StaticResource OptionalTextStyle}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Border x:Name="ActionCard" Margin="0,18,0,0" Padding="20,18" MinHeight="108"
+                            CornerRadius="15" BorderThickness="6,1,1,1"
+                            BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource RunningBackgroundBrush}"
+                            Effect="{DynamicResource GuideActionShadow}"
+                            Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="38" Height="38" Margin="0,1,13,0" CornerRadius="10"
+                                    Background="{DynamicResource RunningIconBrush}" VerticalAlignment="Top">
+                                <TextBlock x:Name="ActionCardIcon" Text="&#xE823;" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="17" Foreground="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="现在请完成" FontSize="13" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock x:Name="ActionCardText" Margin="0,5,0,0" FontSize="20"
+                                           FontWeight="SemiBold" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="ActionCardDetail" Margin="0,7,0,0" FontSize="15"
+                                           LineHeight="22" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="HintText" Margin="0,11,0,0" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MutedTextBrush}" LineHeight="19"
+                               Style="{StaticResource OptionalTextStyle}" />
+                    <WrapPanel x:Name="StepActions" Margin="0,13,0,0">
+                        <Button x:Name="OpenBrowserButton" Margin="0,0,8,4" Click="OpenBrowserButton_Click" Content="打开浏览器" />
+                        <Button x:Name="OpenClientButton" Margin="0,0,8,4" Click="OpenClientButton_Click" Content="打开客户端" />
+                        <Button x:Name="RetryNodeButton" Margin="0,0,8,4" Click="RefreshButton_Click"
+                                Style="{StaticResource GuidePrimaryButtonStyle}" Content="我已连接节点，重新检测" />
+                        <Button x:Name="OpenNodeButton" Margin="0,0,8,4" Click="OpenNodeButton_Click"
+                                Style="{StaticResource GuidePrimaryButtonStyle}" Content="我没有节点，获取节点" />
+                        <Button x:Name="OpenPhonePanelButton" Margin="0,0,8,4" Click="OpenPhonePanelButton_Click"
+                                AutomationProperties.Name="获取手机号并接码"
+                                ToolTip="打开接码平台，获取手机号并接收验证码">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE717;" FontFamily="Segoe MDL2 Assets" Margin="0,1,8,0" />
+                                <TextBlock x:Name="OpenPhonePanelButtonText" Text="获取手机号并接码" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <Border x:Name="DetectionCard" Margin="0,15,0,0" Padding="10,9" MinHeight="92"
+                            CornerRadius="14" BorderThickness="1" Style="{StaticResource StatusSurfaceStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="DetectionIconSurface" Width="72" Height="72" CornerRadius="36"
+                                    BorderThickness="0"
+                                    Style="{StaticResource StatusIconStyle}">
+                                <Grid>
+                                    <Canvas Width="64" Height="64" IsHitTestVisible="False"
+                                            RenderTransformOrigin="0.5,0.5">
+                                        <Canvas.RenderTransform>
+                                            <RotateTransform x:Name="DetectionDotsRotation" />
+                                        </Canvas.RenderTransform>
+                                        <Ellipse Width="5" Height="5" Canvas.Left="29.5" Canvas.Top="1"
+                                                 Fill="{DynamicResource AccentBrush}" />
+                                        <Ellipse Width="4" Height="4" Canvas.Left="48" Canvas.Top="10"
+                                                 Fill="{DynamicResource AccentBrush}" Opacity="0.55" />
+                                        <Ellipse Width="3" Height="3" Canvas.Left="12" Canvas.Top="11"
+                                                 Fill="{DynamicResource AccentBrush}" Opacity="0.35" />
+                                    </Canvas>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock x:Name="DetectionIcon" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="DetectionBadgeText" Margin="0,3,0,0" FontSize="9"
+                                                   FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="DetectionTitleText" FontSize="16" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="DetectionStatusText" Margin="0,4,0,0" FontSize="12"
+                                           LineHeight="19" TextWrapping="Wrap" Style="{StaticResource OptionalTextStyle}"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock x:Name="ActionStatusText" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MutedTextBrush}" Style="{StaticResource OptionalTextStyle}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="SaveStatusText" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AttentionForegroundBrush}" Style="{StaticResource OptionalTextStyle}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Margin="0,10,0,0" TextElement.FontSize="12"
+                                TextElement.Foreground="{DynamicResource MutedTextBrush}">
+                        <TextBlock Text="检测详情" FontWeight="SemiBold" Margin="0,0,0,5" />
+                        <TextBlock x:Name="EmptyDetectionDetailsText" Text="暂无检测结果" TextWrapping="Wrap" />
+                        <ItemsControl x:Name="EvidenceList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1,0,3" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="LastDetectionText" FontSize="11" Margin="0,2,0,0"
+                                   Style="{StaticResource OptionalTextStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+        <Border x:Name="WelcomePage" Background="{DynamicResource ShellBackgroundBrush}"
+                Visibility="Collapsed" Padding="24">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Center"
+                        Background="{DynamicResource RunningIconBrush}">
+                    <TextBlock Text="&#xE8BD;" FontFamily="Segoe MDL2 Assets" FontSize="26"
+                               Foreground="{DynamicResource AccentBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="WelcomeTitleText" Margin="0,19,0,0" FontSize="36" FontWeight="Bold"
+                           TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock x:Name="WelcomeInstructionText" Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                           Foreground="{DynamicResource MutedTextBrush}" TextAlignment="Center"
+                           Style="{StaticResource OptionalTextStyle}" />
+                <Button x:Name="StartButton" Margin="0,27,0,0" Padding="30,11" MinHeight="46" FontSize="15"
+                        HorizontalAlignment="Center" IsDefault="True" Click="ConfirmButton_Click"
+                        Content="开始使用" Style="{StaticResource GuidePrimaryButtonStyle}" />
+                <Button Margin="0,9,0,0" HorizontalAlignment="Center" Click="OpenPractice_Click"
+                        Content="注册演练" />
+            </StackPanel>
+        </Border>
+        <Border x:Name="PracticePanel" Grid.Column="1" Width="342" Visibility="Collapsed" Padding="22"
+                Background="{DynamicResource ShellBackgroundBrush}" BorderThickness="1,0,0,0"
+                BorderBrush="{DynamicResource LineBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="注册演练" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Margin="0,8,0,22" Text="在这里操作模拟页面，在左侧查看助手识别和推进的结果。关闭窗口即可返回。"
+                               Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel>
+                            <TextBlock x:Name="PracticePageTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       AutomationProperties.HeadingLevel="Level2" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel x:Name="PracticeField" Margin="0,16,0,0">
+                                <TextBlock x:Name="PracticeFieldLabel" Margin="0,0,0,6" TextWrapping="Wrap" />
+                                <TextBox x:Name="PracticeInput" Padding="7" MinHeight="34" MaxLength="80" TextWrapping="Wrap"
+                                         AutomationProperties.LabeledBy="{Binding ElementName=PracticeFieldLabel}" />
+                            </StackPanel>
+                            <TextBlock x:Name="PracticeCodeHint" Margin="0,9,0,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                            <CheckBox x:Name="PracticeSkipPhone" Margin="0,10,0,0" Content="演练无需手机验证的流程" />
+                            <TextBlock x:Name="PracticeError" Margin="0,9,0,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AttentionForegroundBrush}" AutomationProperties.LiveSetting="Polite" />
+                            <Button x:Name="PracticeSubmitButton" Margin="0,14,0,0" Click="PracticeSubmit_Click"
+                                    Style="{StaticResource GuidePrimaryButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

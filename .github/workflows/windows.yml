@@ -1,0 +1,78 @@
+name: 生成 Windows 安装包
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 构建与测试
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: 运行测试
+        run: dotnet test ChatGPTGuideAssistant.sln --configuration Release
+      - name: 准备安装包编译工具
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          $installDir = Join-Path $env:RUNNER_TEMP 'inno'
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $setup
+          $sha256 = 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c'
+          if ((Get-FileHash -LiteralPath $setup).Hash -ne $sha256) {
+            throw '安装包编译工具的下载校验失败。'
+          }
+          $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /NOICONS /DIR=`"$installDir`""
+          $process = Start-Process -FilePath $setup -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "安装包编译工具安装失败，退出代码为 $($process.ExitCode)。" }
+      - name: 编译安装包
+        shell: pwsh
+        run: |
+          $version = '0.3.39'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          $iscc = Join-Path $env:RUNNER_TEMP 'inno\ISCC.exe'
+          ./installer/build.ps1 -Version $version -IsccPath $iscc
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            artifacts/ChatGPTGuideAssistant-*-win-x64-setup.exe
+            artifacts/ChatGPTGuideAssistant-*-win-x64-setup.exe.sha256
+            artifacts/ChatGPTGuideAssistant-*-win-x64-portable.zip
+            artifacts/ChatGPTGuideAssistant-*-win-x64-portable.zip.sha256
+
+  release:
+    name: 发布安装包
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64
+          path: artifacts
+      - name: 发布到 GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "ChatGPT 注册登录引导助手 $GITHUB_REF_NAME" \
+            --notes-file - artifacts/* <<'NOTES'
+          下载适用于 Windows 11 x64 的安装包或免安装压缩包，以及对应的校验文件。安装版按中文向导安装，免安装版完整解压后运行应用。
+          NOTES

@@ -1,0 +1,178 @@
+<Window x:Class="ChatGPTGuideAssistant.FloatingAssistantWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ChatGPT 助手"
+        Width="386" MinWidth="386" MaxWidth="386"
+        SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        WindowStartupLocation="Manual">
+    <Window.Resources>
+        <DropShadowEffect x:Key="GuideActionShadow" BlurRadius="18" ShadowDepth="4"
+                          Direction="270" Opacity="0.18" Color="#11664F" />
+        <Storyboard x:Key="DetectionDotsAnimation" Duration="0:0:0.98" RepeatBehavior="Forever">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DetectionSecondDot" Storyboard.TargetProperty="Opacity">
+                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                <DiscreteDoubleKeyFrame KeyTime="0:0:0.28" Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="DetectionThirdDot" Storyboard.TargetProperty="Opacity">
+                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                <DiscreteDoubleKeyFrame KeyTime="0:0:0.56" Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+        <Style TargetType="Button" BasedOn="{StaticResource GuideButtonStyle}" />
+        <Style x:Key="FloatingQuietButtonStyle" TargetType="Button" BasedOn="{StaticResource GuideQuietButtonStyle}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style x:Key="FloatingStatusSurfaceStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource RunningBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Waiting">
+                    <Setter Property="Background" Value="{DynamicResource WaitingBackgroundBrush}" />
+                </Trigger>
+                <Trigger Property="Tag" Value="Success">
+                    <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
+                </Trigger>
+                <Trigger Property="Tag" Value="Attention">
+                    <Setter Property="Background" Value="{DynamicResource AttentionBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AttentionIconBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="10" Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="18"
+            Effect="{DynamicResource GuideActionShadow}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource AccentBrush}" CornerRadius="17,17,0,0"
+                    Padding="14,11" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="30" Height="30" CornerRadius="10"
+                                Background="{DynamicResource RunningIconBrush}">
+                            <TextBlock Text="&#xE8BD;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="ChatGPT 助手" FontSize="14" FontWeight="Bold" Foreground="White" />
+                            <TextBlock x:Name="StepCountText" Margin="0,2,0,0" FontSize="11"
+                                       Foreground="#D9EEE2" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="注册演练" Click="OpenPractice_Click" Margin="0,0,4,0"
+                                Style="{StaticResource FloatingQuietButtonStyle}" />
+                        <Button x:Name="FullWindowButton" Click="FullWindow_Click"
+                                Style="{StaticResource FloatingQuietButtonStyle}" ToolTip="打开完整窗口">
+                            <TextBlock Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                        <Button Click="Close_Click" Margin="3,0,0,0"
+                                Style="{StaticResource FloatingQuietButtonStyle}" ToolTip="退出助手">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" MaxHeight="475" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="16,15,16,13">
+                    <TextBlock x:Name="StepTitleText" FontSize="20" FontWeight="Bold"
+                               TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock x:Name="InstructionText" Margin="0,5,0,0" FontSize="12"
+                               Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"
+                               LineHeight="19" />
+
+                    <Border x:Name="PromptCard" Margin="0,12,0,0" Padding="12,10"
+                            CornerRadius="12" BorderThickness="4,1,1,1"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            Background="{DynamicResource RunningBackgroundBrush}">
+                        <StackPanel>
+                            <TextBlock Text="现在请完成" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                            <TextBlock x:Name="PromptText" Margin="0,3,0,0" FontSize="15"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PromptDetailText" Margin="0,4,0,0" FontSize="12"
+                                       Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"
+                                       LineHeight="18" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="DetectionPanel" Margin="0,11,0,0" Padding="11,9"
+                            CornerRadius="12" BorderThickness="1"
+                            Style="{StaticResource FloatingStatusSurfaceStyle}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="DetectionBadgeText" FontSize="10" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <StackPanel x:Name="DetectionDots" Orientation="Horizontal" Margin="4,4,0,0"
+                                                VerticalAlignment="Center" Visibility="Hidden" IsHitTestVisible="False">
+                                        <Ellipse Width="3" Height="3" Fill="{DynamicResource AccentBrush}" />
+                                        <Ellipse x:Name="DetectionSecondDot" Width="3" Height="3" Margin="3,0,0,0"
+                                                 Fill="{DynamicResource AccentBrush}" />
+                                        <Ellipse x:Name="DetectionThirdDot" Width="3" Height="3" Margin="3,0,0,0"
+                                                 Fill="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock x:Name="DetectionTitleText" FontSize="13" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+                            </DockPanel>
+                            <TextBlock x:Name="DetectionStatusText" Margin="0,3,0,0" FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"
+                                       LineHeight="17" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock x:Name="ActionStatusText" Margin="0,7,0,0" FontSize="11"
+                               Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DetectionDetailsText" Margin="0,6,0,0" FontSize="10"
+                               Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+
+                    <WrapPanel x:Name="ActionButtons" Margin="0,11,0,0">
+                        <Button x:Name="OpenBrowserButton" Margin="0,0,6,5" Click="OpenBrowser_Click"
+                                Content="打开浏览器" />
+                        <Button x:Name="OpenClientButton" Margin="0,0,6,5" Click="OpenClient_Click"
+                                Content="打开客户端" />
+                        <Button x:Name="OpenNodeButton" Margin="0,0,6,5" Click="OpenNode_Click"
+                                Content="获取节点" />
+                        <Button x:Name="OpenPhonePanelButton" Margin="0,0,6,5" Click="OpenPhonePanel_Click"
+                                Content="获取手机号并接码" />
+                        <Button x:Name="RetryNodeButton" Margin="0,0,6,5" Click="Refresh_Click"
+                                Content="连接后重新检测" />
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Padding="12,8" Background="{DynamicResource ShellBackgroundBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,17,17">
+                <DockPanel LastChildFill="True">
+                    <Button x:Name="BackButton" DockPanel.Dock="Left" Click="Back_Click"
+                            Style="{StaticResource GuideQuietButtonStyle}" Content="上一步" />
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="ResetButton" Margin="5,0,0,0" Click="Reset_Click"
+                                Style="{StaticResource GuideQuietButtonStyle}" Content="重新开始" />
+                        <Button x:Name="RefreshButton" Margin="5,0,0,0" Click="Refresh_Click"
+                                Style="{StaticResource GuideQuietButtonStyle}" Content="重新检测" />
+                        <Button x:Name="ConfirmButton" Margin="5,0,0,0" Click="Confirm_Click"
+                                Style="{StaticResource GuidePrimaryButtonStyle}" Content="我已完成这一步" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
