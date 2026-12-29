@@ -1,14 +1,8 @@
-# ChatGPT 注册登录引导助手
+# ChatGPT 注册引导助手
 
-**版本 v0.3.39**
-
-一款面向新手的中文桌面引导工具，帮助你一步步完成 ChatGPT 的注册、登录、首次设置和连接测试。
-
-助手会自动识别当前操作页面，通过置顶悬浮窗提示下一步操作，让你随时知道应该做什么。
+面向新手的辅助工具，通过悬浮窗分步引导注册、登录、首次设置和连接测试。
 
 ## 一、适用系统
-
-**当前版本 v0.3.39（Windows 版）**
 
 - **操作系统**　Windows 11
 - **系统架构**　64 位（x64）
@@ -21,14 +15,12 @@
 - 官方 ChatGPT Windows 客户端
 - 一个可以正常接收邮件的邮箱
 
-## 三、下载与安装
+## 三、下载与运行
 
-进入 GitHub Releases 页面，在 **Assets** 中选择适合自己的版本。
+在 [GitHub 发布页](https://github.com/634330779/ChatGPTGuideAssistant/releases/latest) 选择一个版本即可。
 
-| 版本 | 使用方法 |
-|---|---|
-| 安装版（推荐） | 下载 `setup.exe` 结尾的文件，双击安装 |
-| 免安装版 | 下载 `portable.zip` 结尾的文件，全部解压后运行 `ChatGPTGuideAssistant.exe` |
+- [安装版（推荐）](https://github.com/634330779/ChatGPTGuideAssistant/releases/download/v0.3.39/ChatGPTGuideAssistant-0.3.39-win-x64-setup.exe)　双击安装后运行。
+- [免安装版](https://github.com/634330779/ChatGPTGuideAssistant/releases/download/v0.3.39/ChatGPTGuideAssistant-0.3.39-win-x64-portable.zip)　全部解压后运行 `ChatGPTGuideAssistant.exe`。
 
 两个版本均已内置 .NET 8 运行环境，无需另外安装。
 
@@ -39,8 +31,6 @@
 1. 打开助手，点击「开始使用」。
 2. 按照悬浮窗提示依次操作。
 3. 看到「连接成功」即完成全部流程。
-
-💡 **想提前熟悉操作？** 可以点击「注册演练」，体验完整的模拟注册流程，无需真实注册或付款。
 
 ## 五、注意事项
 
@@ -61,3 +51,9 @@
 **中途退出怎么办？**
 
 助手会自动保存进度，重新打开后即可继续上次操作。
+
+## 七、问题反馈
+
+本项目为初代版本，可能存在漏洞。使用中遇到问题，欢迎加入 QQ 群交流反馈。
+
+**QQ 群号　634330779（与 GitHub 用户名相同）**
